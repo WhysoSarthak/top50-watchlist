@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Top 50 Watchlist</title>
+<meta name="theme-color" content="#8e0f24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="A phone-friendly checklist of the top 50 films on the IMDb Top 250 chart. Tap a film to open a sheet with an animated illustrated poster, details and a short spoiler-free summary, tick it off when watched, queue films in an Up next row, filter by genre, mood and length, check where to stream in India, search, sort, and let it pick something for tonight. Velvet-red cinema marquee look with a progress reel. Like a movie bucket list or watch tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful but tidy, a personal cinema ritual
+   IDEA: a theatre marquee + ticket stub — each film is a stub you tear when watched
+   PICTURE: a film-reel progress ring in the velvet band; each film gets its own illustrated poster
+   COLOUR and TYPE: velvet red field, paper-white list, gold accent; Big Shoulders Display marquee + Inter
+   LAYOUT: phone-first single column: band, sticky controls, stub list, bottom sheet for a film */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f6,#120a0c);--ink:light-dark(#1c1214,#f3ecea);--mut:light-dark(#6d5c5f,#b4a3a6);--card:light-dark(#fff,#1d1215);--line:light-dark(#eadfdc,#2f2024);--red:light-dark(#8e0f24,#5c0916);--red2:light-dark(#b3142e,#8e0f24);--gold:#f2c14e;--ok:light-dark(#1f7a4d,#3fae76)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.mq{font-family:"Big Shoulders Display",Impact,sans-serif;letter-spacing:.01em}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.band{background:radial-gradient(120% 90% at 85% 10%,var(--red2),var(--red) 60%);color:#fff;padding:28px max(5vw,18px) 26px}
+.wrap{max-width:720px;margin:0 auto}
+.band h1{margin:0;font-size:clamp(40px,11vw,56px);line-height:1;font-weight:900;text-wrap:balance}
+.band p{margin:6px 0 0;color:#f6d9dd;font-size:15px}
+.hero{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:center;margin-top:22px}
+.reel{position:relative;width:150px;height:150px}
+.reel svg{width:100%;height:100%;transform:rotate(-90deg)}
+.reel .val{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.reel .val b{font-size:46px;line-height:.9;font-weight:900}
+.reel .val span{font-size:13px;color:#f6d9dd}
+#arc{transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
+.stats{display:grid;gap:10px}
+.st{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px}
+.st small{display:block;font-size:13px;color:#f6d9dd}
+.st b{font-size:20px;font-weight:600;white-space:nowrap}
+.st.next b{font-size:16px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:380px){.hero{grid-template-columns:120px minmax(0,1fr);gap:14px}.reel{width:120px;height:120px}.reel .val b{font-size:38px}}
+</style>
+<header class="band">
+  <div class="wrap">
+    <h1 class="mq">Top 50 watchlist</h1>
+    <p>The 50 highest-ranked films on IMDb. Tap a film for its poster and story; tap the circle once you've seen it. Queue films in Up next, filter by genre, mood and length, and check where to stream.</p>
+    <div class="hero">
+      <div class="reel" aria-hidden="true">
+        <svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="12"/>
+          <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="12" stroke-dasharray="2 6.17"/>
+          <circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="var(--gold)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
+        </svg>
+        <div class="val"><b class="mq" id="cnt">0</b><span>of 50 seen</span></div>
+      </div>
+      <div class="stats">
+        <div class="st"><small>Watched</small><b id="hw">0h</b></div>
+        <div class="st"><small>Still to watch</small><b id="hl">0h</b></div>
+        <div class="st next"><small>Next up by rank</small><b id="nx">—</b></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px max(5vw,18px)}
+.bar .wrap{display:grid;gap:8px}
+.row1{display:flex;gap:8px}
+.search{flex:1;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 14px;font-size:16px}
+.pickb{height:44px;border:0;border-radius:12px;padding:0 14px;background:var(--red);color:#fff;font-weight:600;white-space:nowrap;cursor:pointer}
+.seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sep{flex:none;width:1px;background:var(--line);margin:4px 2px}
+.fbtn{height:44px;border-radius:12px;padding:0 12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;white-space:nowrap;cursor:pointer}
+.fbtn.act{border-color:var(--red2);color:var(--red2)}
+.fp{display:grid;gap:8px;padding-top:4px}
+.fp[hidden]{display:none}
+.lab{flex:none;align-self:center;font-size:13px;color:var(--mut);width:52px}
+.fnote{margin:0;font-size:13px;color:var(--mut)}
+.lnk{border:0;background:none;color:var(--red2);font-weight:600;text-decoration:underline;padding:6px 2px;cursor:pointer;font-size:13px}
+@media(max-width:400px){.row1 .pickb,.fbtn{padding:0 10px}}
+</style>
+<nav class="bar" aria-label="Filters">
+  <div class="wrap">
+    <div class="row1">
+      <input class="search" id="q" type="search" placeholder="Search films" aria-label="Search title or director" autocomplete="off">
+      <button class="fbtn" id="fb" type="button" aria-expanded="false" aria-controls="fp">Filters</button>
+      <button class="pickb" id="pick" type="button">Pick for me</button>
+    </div>
+    <div class="seg" id="seg">
+      <button class="chip" data-f="all" aria-pressed="true" type="button">All</button>
+      <button class="chip" data-f="todo" aria-pressed="false" type="button">To watch</button>
+      <button class="chip" data-f="next" aria-pressed="false" type="button">Up next</button>
+      <button class="chip" data-f="done" aria-pressed="false" type="button">Watched</button>
+      <span class="sep"></span>
+      <button class="chip" data-s="rank" aria-pressed="true" type="button">By rank</button>
+      <button class="chip" data-s="short" aria-pressed="false" type="button">Shortest</button>
+      <button class="chip" data-s="old" aria-pressed="false" type="button">Oldest</button>
+    </div>
+    <div class="fp" id="fp" hidden>
+      <div class="seg" id="gen"><span class="lab">Genre</span></div>
+      <div class="seg" id="mood"><span class="lab">Mood</span><button class="chip" data-m="any" aria-pressed="true" type="button">Any</button><button class="chip" data-m="fun" aria-pressed="false" type="button">Fun &amp; light</button><button class="chip" data-m="feel" aria-pressed="false" type="button">Feel-good</button><button class="chip" data-m="tense" aria-pressed="false" type="button">Tense &amp; gripping</button><button class="chip" data-m="epic" aria-pressed="false" type="button">Epic adventure</button><button class="chip" data-m="mind" aria-pressed="false" type="button">Mind-bending</button><button class="chip" data-m="heavy" aria-pressed="false" type="button">Heavy &amp; moving</button></div>
+      <div class="seg" id="len"><span class="lab">Length</span><button class="chip" data-l="any" aria-pressed="true" type="button">Any</button><button class="chip" data-l="u2" aria-pressed="false" type="button">Under 2h</button><button class="chip" data-l="mid" aria-pressed="false" type="button">2h to 2½h</button><button class="chip" data-l="long" aria-pressed="false" type="button">Over 2½h</button></div>
+      <p class="fnote">Genre, mood and length also steer “Pick for me”. <button class="lnk" id="fr" type="button">Clear filters</button></p>
+    </div>
+  </div>
+</nav>
+
+<style>
+main{padding:14px max(5vw,18px) 40px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.stub{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 62px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;transition:opacity .2s}
+.stub::after{content:"";position:absolute;right:62px;top:8px;bottom:8px;border-left:2px dotted var(--line);pointer-events:none}
+.open{display:grid;grid-template-columns:40px 42px minmax(0,1fr);gap:12px;align-items:center;width:100%;min-height:72px;background:none;border:0;border-radius:14px 0 0 14px;text-align:left;padding:10px 10px 10px 8px;cursor:pointer}
+.open:active{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.rk{font-size:28px;font-weight:900;text-align:center;color:var(--red2);line-height:1}
+.thumb{width:42px;aspect-ratio:2/3;border-radius:4px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.thumb svg{display:block;width:100%;height:100%}
+.tt{font-weight:600;font-size:16px;line-height:1.25;display:block}
+.mt{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.mt i{font-style:normal;white-space:nowrap}
+.ck{width:44px;height:44px;margin:0 auto;border-radius:50%;border:2px solid var(--line);background:none;display:grid;place-items:center;cursor:pointer}
+.ck svg{width:22px;height:22px;opacity:0;transform:scale(.4);transition:.2s}
+.stub.on{opacity:.62}
+.stub.on .tt{text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:var(--mut)}
+.stub.on .ck{background:var(--ok);border-color:var(--ok)}
+.stub.on .ck svg{opacity:1;transform:none}
+.stub.cur{outline:3px solid var(--gold);opacity:1}
+.unsec{margin:0 0 16px}
+.unhd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.unhd h2{margin:0;font-size:28px;font-weight:900;line-height:1}
+.unhd span{color:var(--mut);font-size:13px;white-space:nowrap}
+.unr{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:thin}
+.uc{flex:none;width:104px;scroll-snap-align:start;border:0;background:none;padding:0;text-align:left;cursor:pointer;display:grid;gap:4px}
+.ut{display:block;width:104px;aspect-ratio:2/3;border-radius:8px;overflow:hidden;box-shadow:0 6px 14px -6px rgba(0,0,0,.45);outline:2px solid var(--gold);outline-offset:-2px}
+.ut svg{display:block;width:100%;height:100%}
+.un1{font-size:13px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.un2{font-size:13px;color:var(--mut)}
+.bdg{display:inline-block;vertical-align:2px;margin-left:4px;font-size:11px;font-weight:600;line-height:1;padding:3px 6px;border-radius:999px;background:var(--gold);color:#2a1a00;text-decoration:none;white-space:nowrap}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+.foot{color:var(--mut);font-size:13px;margin-top:18px;text-align:center}
+@media(max-width:380px){.open{grid-template-columns:30px 36px minmax(0,1fr);gap:9px}.thumb{width:36px}.rk{font-size:24px}}
+</style>
+<main>
+  <div class="wrap">
+    <section class="unsec" id="un" hidden aria-labelledby="unh">
+      <div class="unhd"><h2 class="mq" id="unh">Up next</h2><span id="unm"></span></div>
+      <div class="unr" id="unr"></div>
+    </section>
+    <ol id="list"></ol>
+    <p class="foot">Ranking: IMDb Top 250 snapshot, 1 Jan 2026. Ratings as of late 2025. Posters are original animated illustrations, not the official artwork. Summaries are short originals; each film links to its full IMDb page. <span id="sync">Saving on this device…</span></p>
+  </div>
+</main>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(10,4,6,.55);z-index:20;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.scrim.show{opacity:1;visibility:visible}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:92vh;overflow-y:auto;overscroll-behavior:contain;background:var(--card);border-radius:22px 22px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));visibility:hidden;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility .32s}
+.sheet.show{visibility:visible;transform:none}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sbody{display:grid;gap:18px}
+.pst{width:min(58vw,230px);margin:0 auto;aspect-ratio:2/3;border-radius:10px;overflow:hidden;box-shadow:0 14px 30px -8px rgba(0,0,0,.5),0 2px 0 rgba(255,255,255,.06) inset}
+.pst svg{display:block;width:100%;height:100%}
+.info small{color:var(--red2);font-weight:600;font-size:14px}
+.info h2{margin:2px 0 4px;font-size:clamp(30px,8vw,40px);line-height:1.02;font-weight:900;text-wrap:balance}
+.info p{margin:12px 0 0;font-size:16px;line-height:1.6;max-width:62ch}
+.imdb{margin-right:16px;display:inline-flex;align-items:center;min-height:44px;margin-top:4px;color:var(--red2);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag.gt{background:var(--ink);color:var(--bg)}
+.cn{opacity:.6;font-size:12px}
+.tag{font-size:13px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--red2) 12%,transparent);color:var(--ink)}
+.acts .qd{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 22%,var(--bg))}
+.acts{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.acts button{height:46px;border-radius:12px;padding:0 16px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.acts .go{background:var(--ok);border-color:var(--ok);color:#fff;flex:1 1 180px}
+.acts .go.done{background:transparent;color:var(--ok)}
+@media(min-width:700px){
+  .sheet{left:50%;right:auto;top:50%;bottom:auto;width:min(680px,92vw);border-radius:22px;padding:24px;transform:translate(-50%,-46%);opacity:0;transition:transform .28s,opacity .28s,visibility .28s}
+  .sheet.show{transform:translate(-50%,-50%);opacity:1}
+  .grab{display:none}
+  .sbody{grid-template-columns:230px minmax(0,1fr);align-items:start}
+  .pst{width:230px}
+}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translate(-50%,140px);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 14px;display:flex;gap:10px;align-items:center;font-size:14px;transition:transform .25s;z-index:30;max-width:calc(100vw - 32px)}
+.toast.show{transform:translate(-50%,0)}
+.toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast button{border:0;background:transparent;color:var(--gold);font-weight:600;height:36px;padding:0 10px;cursor:pointer;flex:none}
+</style>
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sti" tabindex="-1">
+  <div class="grab"></div>
+  <div class="sbody">
+    <div class="pst" id="pst"></div>
+    <div class="info">
+      <small id="sk"></small>
+      <h2 class="mq" id="sti"></h2>
+      <span class="mt" id="sm"></span>
+      <div class="tags" id="stg"></div>
+      <p id="ss"></p>
+      <a class="imdb" id="il" href="https://www.imdb.com/" target="_blank" rel="noopener">Full description on IMDb ↗</a>
+      <a class="imdb" id="jw" href="https://www.justwatch.com/in" target="_blank" rel="noopener">Where to stream in India ↗</a>
+      <div class="acts"><button class="go" id="sw" type="button">Mark as watched</button><button id="sq" type="button" aria-pressed="false">☆ Add to Up next</button><button id="sa" type="button">Another pick</button><button id="sc" type="button">Close</button></div>
+    </div>
+  </div>
+</section>
+<div class="toast" id="toast" role="status"><span id="tm"></span><button id="tu" type="button">Undo</button></div>
+
+<script>
+{
+const M=[[1,"The Shawshank Redemption",1994,"Frank Darabont",142,9.3],[2,"The Godfather",1972,"Francis Ford Coppola",175,9.2],[3,"The Dark Knight",2008,"Christopher Nolan",152,9.1],[4,"The Godfather Part II",1974,"Francis Ford Coppola",202,9.0],[5,"12 Angry Men",1957,"Sidney Lumet",96,9.0],[6,"The Lord of the Rings: The Return of the King",2003,"Peter Jackson",201,9.0],[7,"Schindler's List",1993,"Steven Spielberg",195,9.0],[8,"The Lord of the Rings: The Fellowship of the Ring",2001,"Peter Jackson",178,8.9],[9,"Pulp Fiction",1994,"Quentin Tarantino",154,8.8],[10,"The Good, the Bad and the Ugly",1966,"Sergio Leone",178,8.8],
+[11,"The Lord of the Rings: The Two Towers",2002,"Peter Jackson",179,8.8],[12,"Forrest Gump",1994,"Robert Zemeckis",142,8.8],[13,"Fight Club",1999,"David Fincher",139,8.8],[14,"Inception",2010,"Christopher Nolan",148,8.8],[15,"The Empire Strikes Back",1980,"Irvin Kershner",124,8.7],[16,"The Matrix",1999,"The Wachowskis",136,8.7],[17,"Goodfellas",1990,"Martin Scorsese",145,8.7],[18,"Interstellar",2014,"Christopher Nolan",169,8.7],[19,"One Flew Over the Cuckoo's Nest",1975,"Miloš Forman",133,8.7],[20,"Se7en",1995,"David Fincher",127,8.6],
+[21,"It's a Wonderful Life",1946,"Frank Capra",130,8.6],[22,"The Silence of the Lambs",1991,"Jonathan Demme",118,8.6],[23,"Seven Samurai",1954,"Akira Kurosawa",207,8.6],[24,"Saving Private Ryan",1998,"Steven Spielberg",169,8.6],[25,"The Green Mile",1999,"Frank Darabont",189,8.6],[26,"City of God",2002,"Fernando Meirelles",130,8.6],[27,"Life Is Beautiful",1997,"Roberto Benigni",116,8.6],[28,"Terminator 2: Judgment Day",1991,"James Cameron",137,8.6],[29,"Star Wars",1977,"George Lucas",121,8.6],[30,"Back to the Future",1985,"Robert Zemeckis",116,8.5],
+[31,"Spirited Away",2001,"Hayao Miyazaki",125,8.6],[32,"The Pianist",2002,"Roman Polanski",150,8.5],[33,"Gladiator",2000,"Ridley Scott",155,8.5],[34,"Parasite",2019,"Bong Joon Ho",132,8.5],[35,"Psycho",1960,"Alfred Hitchcock",109,8.5],[36,"Grave of the Fireflies",1988,"Isao Takahata",89,8.5],[37,"The Lion King",1994,"Roger Allers, Rob Minkoff",88,8.5],[38,"Harakiri",1962,"Masaki Kobayashi",133,8.6],[39,"The Departed",2006,"Martin Scorsese",151,8.5],[40,"Whiplash",2014,"Damien Chazelle",106,8.5],
+[41,"The Prestige",2006,"Christopher Nolan",130,8.5],[42,"American History X",1998,"Tony Kaye",119,8.5],[43,"Léon: The Professional",1994,"Luc Besson",110,8.5],[44,"Spider-Man: Across the Spider-Verse",2023,"Dos Santos, Powers, Thompson",140,8.5],[45,"Cinema Paradiso",1988,"Giuseppe Tornatore",155,8.5],[46,"Casablanca",1942,"Michael Curtiz",102,8.5],[47,"The Intouchables",2011,"Olivier Nakache, Éric Toledano",112,8.5],[48,"The Usual Suspects",1995,"Bryan Singer",106,8.5],[49,"Alien",1979,"Ridley Scott",117,8.5],[50,"Modern Times",1936,"Charlie Chaplin",87,8.5]];
+const S=["A banker given a life sentence for a murder he insists he didn't commit spends decades inside a Maine prison, building an unlikely friendship and quietly holding on to hope.",
+"The ageing head of a New York crime family tries to pass his empire to a successor, and his reluctant youngest son is drawn into the business he wanted no part of.",
+"Batman, a determined police lieutenant and a new district attorney close in on Gotham's mob, until a chaos-loving criminal called the Joker pushes the whole city to the brink.",
+"Two stories run side by side: young Vito Corleone's rise in early-1900s New York, and his son Michael's tightening, isolating grip on the family decades later.",
+"In a sweltering jury room, one juror's doubt about a seemingly open-and-shut murder case forces eleven others to look at the evidence again.",
+"As Sauron's armies gather for a final assault, Frodo and Sam push on toward Mount Doom while the rest of the Fellowship rallies the free peoples for war.",
+"A German businessman in occupied Poland moves from profiting off the war to risking everything to save more than a thousand Jewish workers.",
+"A quiet hobbit inherits a ring of terrible power and sets out with eight companions to destroy it before its maker can claim it back.",
+"Hitmen, a boxer, a gangster's wife and a pair of diner robbers cross paths in interlocking, out-of-order tales of Los Angeles crime.",
+"Three gunslingers chase a fortune in buried gold across a West torn apart by the Civil War, trading alliances and double-crosses as they go.",
+"The Fellowship is scattered: Frodo and Sam follow a treacherous guide toward Mordor while their friends help the kingdom of Rohan make its stand at Helm's Deep.",
+"A kind-hearted man from Alabama with a simple outlook drifts through decades of American history, never forgetting his childhood love.",
+"An insomniac office worker and a charismatic soap salesman start an underground fight club that grows into something far more dangerous.",
+"A thief who steals secrets from people's dreams is offered a way home if he can do the reverse: plant an idea deep in someone's mind.",
+"With the Rebellion on the run, Luke trains under a Jedi master while Han and Leia are hunted across the galaxy by Darth Vader.",
+"A hacker learns that the world he knows is a simulation run by machines, and that he may be the one who can free humanity from it.",
+"Henry Hill's life inside the New York mob, from teenage errand boy to the high-living years and the paranoia that follows.",
+"With crops failing across Earth, a former pilot leaves his children behind to lead a mission through a wormhole in search of a new home for humanity.",
+"A rebellious convict fakes insanity to dodge prison labour and lands in a psychiatric ward, locked in a battle of wills with its iron-fisted head nurse.",
+"Two detectives, one days from retirement and one newly arrived, hunt a killer who builds each murder around one of the seven deadly sins.",
+"On a desperate Christmas Eve, a small-town man who always put others first is shown what his town would have been without him.",
+"An FBI trainee turns to a brilliant, manipulative and imprisoned psychiatrist for help catching a serial killer.",
+"A poor farming village hires seven masterless samurai to defend it from a band of raiding bandits.",
+"After the D-Day landings, a captain leads a small squad behind enemy lines to find one paratrooper whose brothers have all been killed, and bring him home.",
+"A death-row guard in 1930s Louisiana begins to suspect that a gentle giant of a prisoner has a miraculous gift.",
+"A boy who dreams of becoming a photographer grows up in a Rio favela as its gangs turn ever more violent over two decades.",
+"A playful Jewish-Italian bookseller uses imagination and humour to shield his young son from the horrors of a Nazi camp.",
+"A reprogrammed cyborg is sent back in time to protect a teenage John Connor from a deadlier, shape-shifting machine.",
+"A farm boy, a smuggler and a princess join forces against the Empire and its planet-destroying battle station.",
+"A teenager is accidentally sent back to 1955 in a time-travelling car and has to make sure his parents still fall in love.",
+"A sulky ten-year-old wanders into a world of spirits and must work in a bathhouse for gods to rescue her parents.",
+"A Polish-Jewish pianist survives the destruction of the Warsaw Ghetto by hiding in the ruins of the city.",
+"A Roman general betrayed by the emperor's son is sold into slavery and fights his way through the arena toward revenge.",
+"A struggling family cons its way, one job at a time, into a wealthy household, until a buried secret upends everything.",
+"A secretary on the run with stolen money checks into a remote motel run by a shy young man devoted to his mother.",
+"Two orphaned siblings struggle to survive on their own in Japan during the final months of the Second World War.",
+"A young lion prince flees his kingdom after his father's death and must one day return to claim his place.",
+"An ageing samurai arrives at a powerful clan's estate asking to end his life there, and slowly reveals why he has really come.",
+"An undercover cop inside Boston's Irish mob and a mob mole inside the police race to uncover each other.",
+"A young jazz drummer at an elite music school is pushed to breaking point by a ruthless instructor.",
+"Two rival stage magicians in Victorian London become obsessed with topping each other's greatest trick, whatever it costs.",
+"A former neo-Nazi leaves prison a changed man and tries to stop his younger brother from following the same path.",
+"A solitary New York hitman reluctantly takes in a twelve-year-old girl after her family is murdered by a corrupt cop.",
+"Miles Morales is pulled across the multiverse and clashes with a society of Spider-People over how his story should go.",
+"A famous film director returns to his Sicilian hometown and remembers his childhood friendship with the village cinema's projectionist.",
+"In wartime Morocco, a cynical nightclub owner's world is upended when the woman who left him walks in with her resistance-leader husband.",
+"A wealthy Parisian paralysed in an accident hires a brash young man from the suburbs as his carer, and an unlikely friendship grows.",
+"The lone talkative survivor of a deadly heist tells police how five criminals came together, and about the legendary figure behind it all.",
+"The crew of a commercial space freighter answers a distress call and brings a deadly creature on board.",
+"Chaplin's Little Tramp takes on factory machines, the Depression and the law, and finds hope with a spirited young orphan."];
+const IM=["tt0111161","tt0068646","tt0468569","tt0071562","tt0050083","tt0167260","tt0108052","tt0120737","tt0110912","tt0060196","tt0167261","tt0109830","tt0137523","tt1375666","tt0080684","tt0133093","tt0099685","tt0816692","tt0073486","tt0114369","tt0038650","tt0102926","tt0047478","tt0120815","tt0120689","tt0317248","tt0118799","tt0103064","tt0076759","tt0088763","tt0245429","tt0253474","tt0172495","tt6751668","tt0054215","tt0095327","tt0110357","tt0056058","tt0407887","tt2582802","tt0482571","tt0120586","tt0110413","tt9362722","tt0095765","tt0034583","tt1675434","tt0114814","tt0078748","tt0027977"];
+const K='imdb50-seen-v1';
+const K2='imdb50-next-v1';
+let seen={},nxt={};try{seen=JSON.parse(localStorage.getItem(K)||'{}')||{};nxt=JSON.parse(localStorage.getItem(K2)||'{}')||{}}catch(e){}
+let filter='all',sort='rank',mood='any',len='any',genre='any',q='',db=null,uid=null,cur=null,pickMode=false,last=null,tt=null,opener=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm=m=>Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m';
+const hrs=m=>m<60?m+'m':(m/60).toFixed(1).replace(/\.0$/,'')+'h';
+const meta=m=>`<i>${m[2]}</i> · ${esc(m[3])} · <i>${hm(m[4])}</i> · <i>★ ${m[5].toFixed(1)}</i>`;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(seen));localStorage.setItem(K2,JSON.stringify(nxt))}catch(e){}};
+const setSync=t=>{$('#sync').textContent=t};
+const rng=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
+let P='',R=Math.random,LITE=false;
+const N=n=>LITE?Math.ceil(n/3):n;
+const r1=(a,b)=>a+R()*(b-a),f=n=>+(+n).toFixed(1),pk=a=>a[Math.floor(R()*a.length)];
+const rep=(n,fn)=>{let s='';for(let i=0;i<n;i++)s+=fn(i);return s};
+const A=(a,v,d,b=0)=>`<animate attributeName="${a}" values="${v}" dur="${f(d)}s" begin="-${f(b)}s" repeatCount="indefinite"/>`;
+const T=(t,v,d,b=0)=>`<animateTransform attributeName="transform" type="${t}" values="${v}" dur="${f(d)}s" begin="-${f(b)}s" repeatCount="indefinite"/>`;
+const SPIN=(x,y,d,dir=1)=>T('rotate',`0 ${x} ${y};${360*dir} ${x} ${y}`,d);
+const SWAY=(x,y,a,d,b=0)=>T('rotate',`${-a} ${x} ${y};${a} ${x} ${y};${-a} ${x} ${y}`,d,b);
+const sky=(t,b)=>`<defs><linearGradient id="${P}k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="200" height="300" fill="url(#${P}k)"/>`;
+const rain=(n,c,o=.5,sl=-10)=>rep(N(n),()=>{const x=r1(-10,240),l=r1(10,22);return `<line x1="${f(x)}" y1="0" x2="${f(x+sl*l/40)}" y2="${f(l)}" stroke="${c}" stroke-opacity="${o}" stroke-width="1.1">${T('translate',`0 -30;${sl*8} 320`,r1(.5,.9),r1(0,1))}</line>`});
+const snow=(n,c)=>rep(N(n),()=>{const d=r1(7,13);return `<circle cx="${f(r1(0,200))}" cy="-6" r="${f(r1(.8,2.4))}" fill="${c}" opacity="${f(r1(.5,1))}">${T('translate',`0 0;${f(r1(-15,15))} 150;0 312`,d,r1(0,d))}</circle>`});
+const stars=(n,y0,y1)=>rep(N(n),()=>`<circle cx="${f(r1(0,200))}" cy="${f(r1(y0,y1))}" r="${f(r1(.4,1.3))}" fill="#fff">${A('opacity','.2;1;.2',r1(2,5),r1(0,5))}</circle>`);
+const rise=(n,c,x0,x1,y0,h,rm)=>rep(N(n),()=>{const d=r1(2.5,6),b=r1(0,d);return `<circle cx="${f(r1(x0,x1))}" cy="${y0}" r="${f(r1(.6,rm))}" fill="${c}" opacity="0">${T('translate',`0 0;${f(r1(-20,20))} ${-h}`,d,b)}${A('opacity','0;1;0',d,b)}</circle>`});
+const fall=(n,c,x0,x1,y0,h)=>rep(N(n),()=>{const d=r1(.8,1.8),b=r1(0,d);return `<circle cx="${f(r1(x0,x1))}" cy="${y0}" r="${f(r1(.6,1.6))}" fill="${c}">${T('translate',`0 0;${f(r1(-45,45))} ${h}`,d,b)}${A('opacity','1;0',d,b)}</circle>`});
+const flash=d=>`<rect width="200" height="300" fill="#fff" opacity="0">${A('opacity','0;0;0;0;0;0;0;0;0;.5;0;.3;0',d)}</rect>`;
+const hill=(y,a,c,ph=0)=>`<path d="M-10 ${y} Q${50+ph} ${y-a} 100 ${y} T210 ${y} V300 H-10Z" fill="${c}"/>`;
+const wave=(y,c,a,d)=>`<path d="M-200 ${y} q25 ${-a} 50 0${' t50 0'.repeat(8)} V300 H-200Z" fill="${c}">${T('translate','0 0;100 0',d)}</path>`;
+const sun=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${f(r*1.6)}" fill="${c}" opacity=".18">${A('r',`${f(r*1.4)};${f(r*1.8)};${f(r*1.4)}`,5)}</circle><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const cloud=(c,y,s,d)=>`<g opacity=".9">${T('translate',`-70 ${y};270 ${y}`,d,r1(0,d))}<g transform="scale(${s})"><ellipse rx="26" ry="10" fill="${c}"/><ellipse cx="-12" cy="-6" rx="14" ry="9" fill="${c}"/><ellipse cx="10" cy="-9" rx="16" ry="11" fill="${c}"/></g></g>`;
+const birds=(n,c,y0,y1)=>rep(N(n),()=>{const d=r1(10,18),y=r1(y0,y1);return `<g>${T('translate',`-20 ${f(y)};220 ${f(y+r1(-20,20))}`,d,r1(0,d))}<path d="M-6 0 Q-3 -4 0 0 Q3 -4 6 0" stroke="${c}" stroke-width="1.6" fill="none">${A('d','M-6 0 Q-3 -4 0 0 Q3 -4 6 0;M-6 -3 Q-3 2 0 0 Q3 2 6 -3;M-6 0 Q-3 -4 0 0 Q3 -4 6 0',.6,r1(0,.6))}</path></g>`});
+const city=(base,col,win,a,b)=>{let s='',x=-2;while(x<200){const w=r1(14,30),h=r1(a,b);s+=`<rect x="${f(x)}" y="${f(base-h)}" width="${f(w+1)}" height="${f(h+120)}" fill="${col}"/>`;if(win&&!LITE)for(let yy=base-h+6;yy<base-4;yy+=9)for(let xx=x+4;xx<x+w-4;xx+=7)if(R()<.3)s+=`<rect x="${f(xx)}" y="${f(yy)}" width="3" height="4" fill="${win}">${R()<.3?A('opacity','1;1;.15;1',r1(2,6),r1(0,6)):''}</rect>`;x+=w}return s};
+const gear=(x,y,r,n,c,d,dir,hole)=>`<g>${SPIN(x,y,d,dir)}${rep(n,i=>`<rect x="${x-4}" y="${y-r-8}" width="8" height="12" rx="1.5" fill="${c}" transform="rotate(${f(i*360/n)} ${x} ${y})"/>`)}<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${f(r*.3)}" fill="${hole}"/>${rep(4,i=>`<rect x="${x-2}" y="${f(y-r*.85)}" width="4" height="${f(r*.5)}" fill="${hole}" opacity=".45" transform="rotate(${i*90+45} ${x} ${y})"/>`)}</g>`;
+const cactus=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="#3d1e0e"><rect x="-5" y="-60" width="10" height="62" rx="5"/><rect x="-18" y="-40" width="8" height="22" rx="4"/><rect x="-18" y="-22" width="16" height="7" rx="3.5"/><rect x="10" y="-48" width="8" height="24" rx="4"/><rect x="2" y="-30" width="16" height="7" rx="3.5"/></g>`;
+const blds=(base,a,b)=>{let s='',x=-2;while(x<200){const w=r1(14,28),h=r1(a,b);s+=`<rect x="${f(x)}" y="${f(base-h)}" width="${f(w+1)}" height="${f(h+120)}"/>`;x+=w}return s};
+const neon=(x,y,t,c,fs,d)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${fs}" font-family="Inter,sans-serif" font-weight="700" fill="${c}">${t}${A('opacity','1;1;.25;1;1;.5;1',d)}</text>`;
+
+const SC=[
+/*1 rain on a prison wall*/()=>[sky('#1c2933','#0a1116')+`<rect y="70" width="200" height="230" fill="#2a3640"/>`+rep(14,i=>`<line x1="0" y1="${82+i*13}" x2="200" y2="${82+i*13}" stroke="#1d272f" stroke-width="2"/>`)+`<rect x="72" y="96" width="56" height="42" fill="#0a1116"/><rect x="72" y="96" width="56" height="42" fill="#ffd98a">${A('opacity','.1;.25;.12;.2;.1',5)}</rect>`+rep(4,i=>`<rect x="${80+i*13}" y="96" width="3" height="42" fill="#61717c"/>`)+rain(70,'#d4ecff',.55)+flash(7),'#0a1116'],
+/*2 light through blinds*/()=>[sky('#1a0f07','#060302')+rep(9,i=>`<rect x="30" y="${36+i*15}" width="140" height="8" fill="#e0a84a">${A('opacity','.18;.42;.18',6,i*.25)}</rect>`)+`<rect x="30" y="34" width="140" height="138" fill="none" stroke="#2c1a0c" stroke-width="5"/><ellipse cx="100" cy="215" rx="90" ry="14" fill="#2a1709"/>`+rise(26,'#f3d29a',20,180,200,190,1.6),'#060302'],
+/*3 searchlight over a city*/()=>[sky('#0c1826','#04070b')+cloud('#1a2838',30,1.6,40)+`<g>${SWAY(100,250,24,9)}<polygon points="100,250 70,-10 130,-10" fill="#cfe4ff" opacity=".16"/></g>`+cloud('#152232',60,1.2,30)+city(210,'#03060a','#f2c14e',40,130)+flash(11),'#04070b'],
+/*4 steamship at sunrise*/()=>[sky('#f0c48a','#6b3f2c')+sun(100,150,26,'#fff3d1')+wave(160,'#2e4a5d',4,6)+`<g>${T('translate','-70 0;270 0',40,r1(0,40))}<g fill="#1c140f"><polygon points="0,158 60,158 52,168 6,168"/><rect x="18" y="140" width="7" height="18"/><rect x="32" y="136" width="7" height="22"/><rect x="8" y="152" width="46" height="6"/></g></g>`+wave(170,'#21384a',3,4)+birds(3,'#3a2418',60,110),'#1d1512'],
+/*5 fan over a jury table*/()=>[sky('#3b3a32','#191813')+`<line x1="100" y1="0" x2="100" y2="50" stroke="#111" stroke-width="3"/><g>${SPIN(100,56,1.4)}${rep(3,i=>`<ellipse cx="100" cy="34" rx="7" ry="22" fill="#111" opacity=".85" transform="rotate(${i*120} 100 56)"/>`)}</g><circle cx="100" cy="56" r="6" fill="#262626"/><polygon points="40,150 160,150 185,200 15,200" fill="#5a3a22"/>`+rep(6,i=>`<rect x="${30+i*24}" y="${i%2?138:200}" width="14" height="12" rx="2" fill="#2a1a10"/>`)+rep(4,i=>`<path d="M${50+i*30} 140 q-4 -10 0 -20 q4 -10 0 -20" stroke="#fff" stroke-width="1.5" fill="none" opacity="0">${T('translate','0 0;0 -18',4,i)}${A('opacity','0;.25;0',4,i)}</path>`),'#191813'],
+/*6 volcano*/()=>[sky('#3a0f06','#0b0302')+cloud('#2a0d08',40,1.6,30)+cloud('#220a06',70,1.2,24)+`<polygon points="30,215 86,92 114,92 170,215" fill="#170805"/><ellipse cx="100" cy="94" rx="16" ry="5" fill="#ff7a1a">${A('opacity','.6;1;.6',2)}</ellipse>`+[`M95 96 L88 130 L80 175`,`M106 96 L112 140 L124 180`].map(p=>`<path d="${p}" stroke="#ff5a14" stroke-width="3" fill="none" stroke-dasharray="6 6">${A('stroke-dashoffset','24;0',1.2)}</path>`).join('')+rise(40,'#ffb050',84,116,92,110,1.8),'#0b0302'],
+/*7 ash over a factory*/()=>[sky('#9a9a9a','#2b2b2b')+rep(N(8),i=>`<circle cx="130" cy="66" r="${8+i*2}" fill="#555" opacity="0">${T('translate',`0 0;${-30-i*3} -80`,8,i)}${A('opacity','0;.6;0',8,i)}</circle>`)+`<rect x="122" y="70" width="16" height="130" fill="#1e1e1e"/><polygon points="20,200 20,150 50,130 50,150 80,130 80,150 110,130 110,200" fill="#262626"/><rect y="198" width="200" height="102" fill="#262626"/>`+snow(50,'#f0f0f0'),'#1e1e1e'],
+/*8 gold ring over green hills*/()=>[sky('#a8d8ea','#eef4d6')+cloud('#fff',40,1,30)+hill(150,30,'#8cc26b')+hill(175,20,'#5e9b48',20)+`<path d="M100 300 C60 250 140 220 100 190 S90 160 120 150" stroke="#d9c79b" stroke-width="8" fill="none"/>`+hill(205,14,'#3f7a35',-10)+`<g transform="translate(100 78)"><circle r="30" fill="#fff3b0" opacity=".35">${A('r','26;34;26',3)}</circle><ellipse rx="22" ry="22" fill="none" stroke="#e8b923" stroke-width="6">${A('rx','22;3;22',2.6)}</ellipse><ellipse rx="20" ry="20" fill="none" stroke="#fff6c8" stroke-width="1.5" opacity=".8">${A('rx','20;2;20',2.6)}</ellipse></g>`,'#2c5a26'],
+/*9 spinning record + neon*/()=>[sky('#2e1016','#100406')+`<g>${SPIN(100,100,2.2)}<circle cx="100" cy="100" r="62" fill="#0b0b0b"/>${rep(6,i=>`<circle cx="100" cy="100" r="${56-i*6}" fill="none" stroke="#222" stroke-width="1"/>`)}<circle cx="100" cy="100" r="18" fill="#d6283b"/><rect x="96" y="86" width="8" height="5" fill="#f2c14e"/><circle cx="100" cy="100" r="2.5" fill="#111"/></g><path d="M58 70 A50 50 0 0 1 100 48" stroke="#fff" stroke-opacity=".22" stroke-width="3" fill="none"/><rect x="124" y="14" width="52" height="22" rx="5" fill="none" stroke="#ff4fa0" stroke-width="2.5">${A('opacity','1;1;.3;1;1;1;.5;1',4)}</rect>`+neon(150,30,'OPEN','#ff8cc6',13,4),'#100406'],
+/*10 desert duel country*/()=>[sky('#f6c066','#b04f22')+sun(100,72,30,'#fff1c4')+hill(170,16,'#c86a2c')+cactus(40,172,1)+cactus(162,176,.8)+hill(200,10,'#8f3f1a',15)+`<g>${T('translate','-30 194;230 194',7,r1(0,7))}<g>${SPIN(0,0,1.5)}<circle r="10" fill="none" stroke="#5a2e12" stroke-width="1.5" stroke-dasharray="4 3"/><circle r="6" fill="none" stroke="#5a2e12" stroke-width="1.2" stroke-dasharray="3 2"/></g></g>`,'#4a1e0c'],
+/*11 two towers in a storm*/()=>[sky('#3a3f48','#121418')+cloud('#23272e',30,1.8,26)+`<polygon points="38,205 44,40 50,28 56,40 62,205" fill="#0a0a0c"/><polygon points="148,205 151,60 157,48 163,60 166,205" fill="#d8dde3"/><path d="M118 0 L106 40 L116 42 L98 92" stroke="#fff" stroke-width="2" fill="none" opacity="0">${A('opacity','0;0;0;0;0;0;1;0;.8;0',5)}</path>`+flash(5)+rain(40,'#cfd8e3',.35)+hill(205,10,'#16181c'),'#0e1013'],
+/*12 drifting feather*/()=>[sky('#a9d4ee','#f1f5e6')+cloud('#fff',40,1.2,40)+cloud('#fff',90,.8,30)+hill(225,8,'#7fb069')+`<g>${T('translate','30 -20;120 60;55 130;130 210;80 320',16,r1(0,16))}<g>${SWAY(0,0,25,3)}<path d="M0 -14 C7 -6 6 8 0 16 C-6 8 -7 -6 0 -14Z" fill="#fff" stroke="#c9cfd4" stroke-width=".6"/><line x1="0" y1="-14" x2="0" y2="20" stroke="#c9cfd4" stroke-width=".8"/></g></g>`,'#3e5a33'],
+/*13 bar of soap*/()=>[sky('#3b1022','#140409')+`<g>${T('translate','0 0;0 -4;0 0',3)}<rect x="56" y="88" width="88" height="48" rx="16" fill="#f39cc0"/><rect x="64" y="94" width="60" height="10" rx="5" fill="#fff" opacity=".35"/><rect x="56" y="122" width="88" height="14" rx="7" fill="#c96a92"/></g>`+rep(N(18),()=>{const d=r1(3,6),b=r1(0,d);return `<circle cx="${f(r1(60,140))}" cy="90" r="${f(r1(2,6))}" fill="none" stroke="#ffd3e6" stroke-width="1" opacity="0">${T('translate',`0 0;${f(r1(-20,20))} -90`,d,b)}${A('opacity','0;.9;0',d,b)}</circle>`})+`<rect width="200" height="300" fill="#fff" opacity="0">${A('opacity','0;.05;0;0;.08;0',3)}</rect>`,'#140409'],
+/*14 spinning top*/()=>[sky('#22303f','#0b1118')+`<g opacity=".35">${T('rotate','0 100 80;90 100 80;90 100 80;0 100 80',14)}${rep(5,i=>`<rect x="${85-i*14}" y="${65-i*14}" width="${30+i*28}" height="${30+i*28}" fill="none" stroke="#8fb4d6" stroke-width="1.5" stroke-dasharray="${20+i*8} 8"/>`)}</g><ellipse cx="100" cy="152" rx="95" ry="20" fill="#3a2a1e"/><ellipse cx="100" cy="150" rx="16" ry="4" fill="#000" opacity=".4"/><g>${SWAY(100,150,5,.6)}<path d="M100 150 L84 124 Q100 112 116 124 Z" fill="#b9c2cc"/><rect x="98" y="104" width="4" height="14" fill="#8e99a5"/><ellipse cx="100" cy="124" rx="16" ry="4" fill="#d9e0e6"/><rect y="124" width="3" height="16" fill="#fff" opacity=".7">${A('x','87;111;87',.3)}</rect></g>`,'#0b1118'],
+/*15 frozen plain*/()=>[sky('#0e1734','#a9bfdc')+stars(30,0,120)+`<polygon points="0,170 40,130 70,160 110,120 150,158 200,128 200,200 0,200" fill="#7f95b5"/>`+hill(185,12,'#e8f0fa')+snow(50,'#fff'),'#2a3550'],
+/*16 falling code*/()=>[sky('#000','#03140a')+rep(N(14),i=>{const x=6+i*14,d=r1(3,7);let t='';for(let k=0;k<18;k++)t+=`<tspan x="${x}" dy="12">${R()>.5?1:0}</tspan>`;return `<text y="0" font-family="monospace" font-size="11" fill="#22e07a" opacity="${f(r1(.4,.95))}">${t}${T('translate','0 -230;0 310',d,r1(0,d))}</text>`}),'#02100a'],
+/*17 city night, traffic*/()=>[sky('#1a0909','#050202')+city(214,'#070303','#ff6a5a',40,140)+`<rect y="222" width="200" height="78" fill="#0b0505"/>`+rep(N(6),i=>{const d=r1(2,4);return `<g>${T('translate',i%2?'-40 0;240 0':'240 0;-40 0',d,r1(0,d))}<rect y="${i%2?228:240}" width="26" height="2" rx="1" fill="${i%2?'#ffd27a':'#ff3a3a'}"/></g>`}),'#050202'],
+/*18 black hole*/()=>[sky('#020308','#06070e')+stars(60,0,300)+`<defs><radialGradient id="${P}d"><stop offset=".55" stop-color="#fff2c4"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient></defs><ellipse cx="100" cy="100" rx="88" ry="18" fill="url(#${P}d)" opacity=".9">${A('rx','84;92;84',5)}</ellipse><circle cx="100" cy="100" r="36" fill="none" stroke="#ffcf7a" stroke-width="6" opacity=".8">${A('opacity','.6;.95;.6',4)}</circle><circle cx="100" cy="100" r="32" fill="#000"/><path d="M12 100 A88 18 0 0 0 188 100" stroke="#ffb35c" stroke-width="7" fill="none" opacity=".85"/><path d="M12 100 A88 18 0 0 0 188 100" fill="none" stroke="#fff1cf" stroke-width="3" stroke-dasharray="6 10">${A('stroke-dashoffset','0;-32',1.4)}</path>`,'#05060d'],
+/*19 birds past a barred window*/()=>[sky('#bfe0e4','#86aeb0')+cloud('#fff',70,1,30)+birds(5,'#2b3a3c',60,150)+`<path d="M0 0H200V300H0Z M40 40H160V190H40Z" fill="#33403f" fill-rule="evenodd"/>`+rep(5,i=>`<rect x="${50+i*22}" y="40" width="4" height="150" fill="#1d2524"/>`)+`<rect x="34" y="188" width="132" height="8" fill="#252f2e"/>`,'#1d2524'],
+/*20 flashlight in the rain*/()=>[sky('#22261a','#0a0b07')+city(200,'#0c0d08','#c9c27a',60,150)+`<g>${SWAY(30,300,18,6)}<polygon points="30,300 0,140 60,140" fill="#f4eeb0" opacity=".12"/></g>`+rain(60,'#d8dcc0',.4)+flash(9),'#0a0b07'],
+/*21 snowy small town*/()=>[sky('#0f1838','#3b4f7a')+stars(20,0,90)+[8,36,60,134,158,182].map(x=>`<rect x="${x-2}" y="178" width="20" height="24" fill="#1a2440"/><polygon points="${x-4},178 ${x+8},166 ${x+20},178" fill="#e8eef7"/><rect x="${x+5}" y="186" width="6" height="6" fill="#ffd46a">${A('opacity','1;.55;1',r1(2,4),r1(0,4))}</rect>`).join('')+`<rect x="90" y="110" width="20" height="92" fill="#1a2440"/><polygon points="88,110 100,70 112,110" fill="#e8eef7"/><rect x="94" y="114" width="12" height="16" fill="#0d1428"/><g>${SWAY(100,114,22,2.2)}<path d="M96 116 Q100 112 104 116 L105 126 H95Z" fill="#f2c14e"/></g>`+hill(201,4,'#e8eef7')+snow(55,'#fff'),'#1c2747'],
+/*22 moth circling a bulb*/()=>[sky('#2a2431','#0e0b11')+`<line x1="100" y1="0" x2="100" y2="68" stroke="#555"/>`+sun(100,80,12,'#fff2c8')+`<g>${SPIN(100,80,5)}<g transform="translate(142 80)"><g>${T('scale','1 1;.3 1;1 1',.25)}<path d="M0 0 C-14 -12 -22 -2 -14 6 C-10 10 -4 6 0 0Z" fill="#c8b89a"/><path d="M0 0 C14 -12 22 -2 14 6 C10 10 4 6 0 0Z" fill="#c8b89a"/></g><ellipse rx="2" ry="7" fill="#6b5a44"/></g></g>`+rise(14,'#fff2c8',70,130,90,40,1),'#0e0b11'],
+/*23 seven banners in rain*/()=>[sky('#46443b','#17160f')+hill(170,14,'#26251d')+rep(7,i=>{const x=20+i*26,y=160-(i%2)*8;return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y-70}" stroke="#111" stroke-width="2"/><g transform="translate(${x} ${y-70})"><rect width="14" height="30" fill="${i===3?'#e8e2cf':'#cfc7ad'}">${T('skewY','0;-8;0;8;0',r1(2,3),r1(0,2))}</rect></g>`})+rain(80,'#e6e6dc',.45,-14),'#121109'],
+/*24 beach with obstacles*/()=>[sky('#8e949b','#40464d')+rep(N(6),()=>{const d=r1(10,16),b=r1(0,d);return `<circle cx="${f(r1(20,180))}" cy="170" r="${f(r1(12,22))}" fill="#6a6f75" opacity="0">${T('translate',`0 0;${f(r1(-30,30))} -90`,d,b)}${A('opacity','0;.6;0',d,b)}</circle>`})+wave(170,'#4d5a63',3,5)+wave(180,'#3a464e',4,3.5)+`<polygon points="0,200 200,186 200,300 0,300" fill="#8a7f68"/>`+[30,70,112,150,182].map((x,i)=>{const y=196-i*2.5;return `<g stroke="#1c1c1c" stroke-width="3"><line x1="${x-8}" y1="${y}" x2="${x+8}" y2="${y-16}"/><line x1="${x+8}" y1="${y}" x2="${x-8}" y2="${y-16}"/><line x1="${x}" y1="${y+2}" x2="${x}" y2="${y-18}"/></g>`}).join(''),'#3a3530'],
+/*25 green corridor + glowing motes*/()=>[sky('#0f1712','#040705')+`<polygon points="70,120 130,120 200,300 0,300" fill="#2f6b3a"/>`+rep(8,i=>{const t=(i+1)/9,y=120+180*t*t;return `<line x1="${f(70-70*t*t)}" y1="${f(y)}" x2="${f(130+70*t*t)}" y2="${f(y)}" stroke="#1f4a28" stroke-width="1.5"/>`})+`<polygon points="0,0 70,0 70,120 0,300" fill="#141e17"/><polygon points="200,0 130,0 130,120 200,300" fill="#141e17"/>`+rep(6,i=>`<line x1="${8+i*10}" y1="${20+i*6}" x2="${8+i*10}" y2="${f(280-i*28)}" stroke="#2a3a2e" stroke-width="2"/><line x1="${192-i*10}" y1="${20+i*6}" x2="${192-i*10}" y2="${f(280-i*28)}" stroke="#2a3a2e" stroke-width="2"/>`)+`<rect x="82" y="72" width="36" height="48" fill="#cfe9ff">${A('opacity','.35;.7;.35',4)}</rect>`+rise(30,'#d8f1ff',40,160,220,200,1.8),'#040705'],
+/*26 hillside houses + kite*/()=>[sky('#ffbd59','#d9572b')+`<polygon points="0,110 200,200 200,300 0,300" fill="#8a4524"/>`+rep(N(34),()=>{const x=r1(-5,190),y=104+x*.45+r1(0,70),w=r1(10,18),h=r1(9,15);return `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${pk(['#f4d35e','#ee964b','#0d3b66','#e85d75','#faf0ca','#3aa17e','#5bc0eb'])}"/><rect x="${f(x+3)}" y="${f(y+3)}" width="3" height="4" fill="#3a1a0c" opacity=".7"/>`})+`<g>${T('translate','150 50;140 40;150 50',4)}<g>${SWAY(0,0,12,2)}<polygon points="0,-12 9,0 0,14 -9,0" fill="#1f8fe0"/><path d="M0 14 q-6 10 0 20 q6 10 0 20" stroke="#fff" fill="none"/></g></g>`,'#4a1f0e'],
+/*27 sunny flowers*/()=>[sky('#ffe6a3','#ffad79')+sun(150,60,22,'#fff8dc')+hill(205,12,'#7aa852')+rep(N(9),i=>{const x=12+i*22,h=r1(40,70);return `<g>${SWAY(x,215,6,r1(2.5,4),r1(0,3))}<line x1="${x}" y1="215" x2="${x}" y2="${f(215-h)}" stroke="#4f7a32" stroke-width="2"/><circle cx="${x}" cy="${f(215-h)}" r="7" fill="${pk(['#e94f64','#ffffff','#9b5de5','#f15bb5'])}"/><circle cx="${x}" cy="${f(215-h)}" r="2.5" fill="#ffd34d"/></g>`})+snow(16,'#ffd0dc'),'#4f3a20'],
+/*28 foundry sparks*/()=>[sky('#2c0e06','#090302')+gear(40,60,26,10,'#1a0a06',8,1,'#2c0e06')+gear(86,88,18,8,'#1a0a06',6,-1,'#2c0e06')+`<line x1="150" y1="0" x2="150" y2="60" stroke="#1a0a06" stroke-width="3" stroke-dasharray="6 3"/><path d="M144 60 q6 14 12 0" stroke="#1a0a06" stroke-width="4" fill="none"/><rect y="200" width="200" height="100" fill="#ff6a14"/><rect y="200" width="200" height="12" fill="#ffd27a">${A('opacity','.5;1;.5',2)}</rect>`+fall(30,'#ffd27a',110,170,40,170),'#140603'],
+/*29 ringed planet over dunes*/()=>[sky('#3b1d4a','#f2a35e')+stars(25,0,90)+`<g>${T('translate','0 0;0 10;0 0',20)}<circle cx="70" cy="80" r="22" fill="#f6d6a8"/><ellipse cx="70" cy="80" rx="38" ry="7" fill="none" stroke="#fff0d6" stroke-width="2.5" transform="rotate(-18 70 80)"/></g>`+hill(160,14,'#c9874a')+hill(185,10,'#a86a37',30)+hill(210,8,'#7d4b26',-20),'#3a2212'],
+/*30 clock in a storm*/()=>[sky('#160d33','#3d1b52')+`<circle cx="100" cy="90" r="56" fill="#f1e6c8"/><circle cx="100" cy="90" r="56" fill="none" stroke="#7a5a2a" stroke-width="5"/>`+rep(12,i=>`<rect x="99" y="38" width="2" height="${i%3?5:9}" fill="#3a2a1a" transform="rotate(${i*30} 100 90)"/>`)+`<g>${SPIN(100,90,6)}<rect x="98" y="62" width="4" height="30" rx="2" fill="#2a1a0a"/></g><g>${SPIN(100,90,.6)}<rect x="99" y="44" width="2" height="48" rx="1" fill="#2a1a0a"/></g><circle cx="100" cy="90" r="4" fill="#2a1a0a"/><path d="M160 0 L150 30 L160 32 L146 64" stroke="#fff" stroke-width="2" fill="none" opacity="0">${A('opacity','0;0;0;0;1;0;.7;0',4)}</path>`+flash(4)+rep(N(10),()=>{const d=r1(.4,.9);return `<g>${T('translate','-60 0;260 0',d,r1(0,d))}<rect y="${f(r1(170,220))}" width="${f(r1(20,50))}" height="1.5" fill="#ffb347" opacity=".8"/></g>`}),'#160d33'],
+/*31 floating lanterns at dusk*/()=>[sky('#2b3c70','#ee9a6e')+`<g fill="#1d1730"><rect x="30" y="110" width="60" height="60"/><polygon points="22,112 60,90 98,112"/><rect x="120" y="128" width="50" height="42"/><polygon points="114,130 145,114 176,130"/></g>`+rep(N(10),i=>`<rect x="${36+(i%5)*11}" y="${122+Math.floor(i/5)*16}" width="5" height="6" fill="#ffb35c">${A('opacity','1;.5;1',r1(2,4),r1(0,4))}</rect>`)+`<rect y="170" width="200" height="130" fill="#1d2b55"/>`+wave(176,'#22336a',2,5)+rep(N(12),()=>{const d=r1(10,16),x=f(r1(10,185)),y=f(r1(150,220));return `<g>${T('translate',`0 0;${f(r1(-10,10))} -150`,d,r1(0,d))}<circle cx="${x+3}" cy="${y+4}" r="8" fill="#ff9a4c" opacity=".25"/><rect x="${x}" y="${y}" width="6" height="8" rx="2" fill="#ff7a3c"/></g>`}),'#1d2b55'],
+/*32 piano keys*/()=>[sky('#1c1a18','#080707')+`<polygon points="100,0 30,200 170,200" fill="#fff3d6" opacity=".08"/>`+rep(14,i=>`<rect x="${2+i*14}" y="110" width="13" height="80" fill="#f2eee6">${i%3===0?A('fill','#f2eee6;#f2eee6;#bdb6a8;#f2eee6',r1(1.5,3),r1(0,3)):''}</rect>`)+rep(13,i=>[1,1,0,1,1,1,0][i%7]?`<rect x="${11+i*14}" y="110" width="8" height="48" fill="#111"/>`:'')+snow(40,'#ddd'),'#080707'],
+/*33 wheat field + arches*/()=>[sky('#f1cf7a','#9b6a32')+sun(150,62,20,'#fff4d0')+`<rect y="118" width="200" height="34" fill="#6a4a26"/>`+rep(10,i=>`<path d="M${4+i*20} 152 v-18 a6 6 0 0 1 12 0 v18Z" fill="#3e2a14"/>`)+`<rect y="150" width="200" height="150" fill="#a37534"/>`+rep(N(28),()=>{const x=r1(0,200),h=r1(60,110);return `<g>${SWAY(x,260,5,r1(2.5,4),r1(0,3))}<line x1="${f(x)}" y1="260" x2="${f(x)}" y2="${f(260-h)}" stroke="#b9893c" stroke-width="1.5"/><ellipse cx="${f(x)}" cy="${f(254-h)}" rx="3" ry="9" fill="#e0b45a"/></g>`}),'#4a3318'],
+/*34 rain down the stairs*/()=>{let d='M0 60';for(let i=0;i<10;i++)d+=` H${(i+1)*20} V${60+(i+1)*18}`;return [sky('#2e3b36','#0f1512')+`<path d="${d} V300 H0Z" fill="#3c4a44"/><path d="${d}" stroke="#8fb6c9" stroke-width="3" fill="none" stroke-dasharray="6 6">${A('stroke-dashoffset','24;0',.8)}</path>`+rain(60,'#cfe0e6',.45),'#0f1512']},
+/*35 motel sign in rain*/()=>[sky('#1a1e2c','#06070b')+`<rect x="96" y="70" width="8" height="200" fill="#111"/><rect x="36" y="34" width="128" height="40" rx="4" fill="#0d0f16" stroke="#ff4040" stroke-width="2"/>`+neon(100,62,'MOTEL','#ff5a5a',24,5)+`<rect x="56" y="86" width="88" height="22" rx="3" fill="#0d0f16" stroke="#3fe08a" stroke-width="1.5"/>`+neon(100,102,'VACANCY','#5cf2a0',12,3)+rain(60,'#c9d2e6',.4),'#06070b'],
+/*36 fireflies*/()=>[sky('#0b1526','#02060c')+sun(150,50,12,'#f4efd6')+stars(20,0,100)+rep(N(26),()=>{const x=r1(10,190),y=r1(60,230);return `<circle cx="${f(x)}" cy="${f(y)}" r="2" fill="#e9ff8a">${T('translate',`0 0;${f(r1(-20,20))} ${f(r1(-20,20))};0 0`,r1(4,8),r1(0,8))}${A('opacity','0;1;.2;1;0',r1(2,4),r1(0,4))}</circle>`})+rep(N(40),()=>{const x=r1(0,200),h=r1(30,70);return `<path d="M${f(x)} 300 Q${f(x+2)} ${f(270-h/2)} ${f(x+r1(-6,6))} ${f(270-h)}" stroke="#0e1f14" stroke-width="2" fill="none"/>`}),'#02060c'],
+/*37 savanna sunrise*/()=>[sky('#ff8c3a','#ffd77a')+`<g>${T('translate','0 20;0 0;0 20',16)}${sun(100,150,46,'#fff1b0')}</g>`+hill(185,6,'#3a1d0c')+`<g fill="#2a1408"><rect x="146" y="120" width="5" height="70"/><ellipse cx="148" cy="118" rx="34" ry="9"/><ellipse cx="135" cy="112" rx="18" ry="6"/></g>`+birds(5,'#3a1d0c',40,110),'#2a1408'],
+/*38 falling blossom*/()=>[sky('#2b2525','#0c0a0a')+rep(N(30),()=>{const d=r1(6,11),b=r1(0,d),x=r1(0,200);return `<g>${T('translate',`${f(x)} -10;${f(x+r1(-30,10))} 150;${f(x+r1(-40,20))} 310`,d,b)}<ellipse rx="3" ry="1.8" fill="#f4b6c4">${SPIN(0,0,r1(1.5,3))}</ellipse></g>`})+`<path d="M-10 40 Q100 70 210 40 V0 H-10Z" fill="#090707"/><rect y="38" width="200" height="6" fill="#1b1414"/><rect x="20" y="44" width="10" height="256" fill="#151010"/><rect x="170" y="44" width="10" height="256" fill="#151010"/>`,'#0c0a0a'],
+/*39 harbour + police lights*/()=>[sky('#0b1424','#03060b')+city(192,'#050a12','#9fc4ff',30,120)+wave(205,'#0a1a2e',2,5)+`<circle cx="40" cy="190" r="70" fill="#ff2a3a" opacity="0">${A('opacity','0;.35;0;0;0;0',1)}</circle><circle cx="40" cy="190" r="70" fill="#2a6bff" opacity="0">${A('opacity','0;0;0;.35;0;0',1)}</circle>`,'#03060b'],
+/*40 drums under a spotlight*/()=>[sky('#1c1007','#060302')+`<polygon points="100,0 30,200 170,200" fill="#ffd27a" opacity=".12"/><rect x="62" y="130" width="76" height="34" fill="#a0281e"/><ellipse cx="100" cy="164" rx="38" ry="8" fill="#6d1a13"/><ellipse cx="100" cy="130" rx="38" ry="8" fill="#e8e2d4"/><line x1="150" y1="90" x2="150" y2="170" stroke="#444" stroke-width="2"/><g>${SWAY(150,90,6,.3)}<ellipse cx="150" cy="90" rx="30" ry="5" fill="#d9a63a"/></g><g>${T('rotate','-20 40 100;10 40 100;-20 40 100',.4)}<line x1="40" y1="100" x2="92" y2="124" stroke="#e7c99a" stroke-width="3" stroke-linecap="round"/></g><g>${T('rotate','20 175 112;-12 175 112;20 175 112',.4,.2)}<line x1="175" y1="112" x2="112" y2="126" stroke="#e7c99a" stroke-width="3" stroke-linecap="round"/></g>`+rise(10,'#ffd27a',60,140,130,60,1.2),'#060302'],
+/*41 electric coil + top hat*/()=>[sky('#151028','#05030a')+stars(20,0,200)+`<rect x="92" y="74" width="16" height="110" fill="#3a3548"/>`+rep(10,i=>`<line x1="92" y1="${80+i*10}" x2="108" y2="${82+i*10}" stroke="#8a7a5a" stroke-width="2"/>`)+`<circle cx="100" cy="64" r="22" fill="#b9d8ff" opacity=".15">${A('r','18;28;18',.8)}</circle><circle cx="100" cy="64" r="14" fill="#6a6480"/>`+rep(5,()=>{const a=r1(0,6.28);let p='M100 64';for(let k=1;k<=5;k++)p+=` L${f(100+Math.cos(a)*k*14+r1(-6,6))} ${f(64+Math.sin(a)*k*14+r1(-6,6))}`;return `<path d="${p}" stroke="#cfe6ff" stroke-width="1.6" fill="none" opacity="0">${A('opacity','0;1;0;0;1;0;0',r1(.6,1.4),r1(0,1))}</path>`})+`<g transform="translate(40 206)" fill="#0a0810"><rect x="-18" y="-36" width="36" height="36"/><rect x="-28" y="-2" width="56" height="6" rx="3"/><rect x="-18" y="-12" width="36" height="6" fill="#7a1f2a"/></g>`,'#05030a'],
+/*42 dawn through a fence*/()=>[sky('#262b34','#0e1014')+`<circle cx="100" cy="230" r="70" fill="#f5c26b">${A('opacity','.15;.6;.15',10)}${A('r','60;82;60',10)}</circle><g stroke="#8a919c" stroke-width="1" opacity=".55">`+rep(22,i=>`<line x1="${i*12-120}" y1="60" x2="${i*12+80}" y2="260"/><line x1="${i*12+80}" y1="60" x2="${i*12-120}" y2="260"/>`)+`</g><rect y="56" width="200" height="5" fill="#5a616c"/><rect x="20" y="56" width="5" height="244" fill="#5a616c"/><rect x="175" y="56" width="5" height="244" fill="#5a616c"/>`,'#0e1014'],
+/*43 houseplant on a sill*/()=>[sky('#55687c','#222b35')+city(150,'#2d3742','#ffd98a',30,100)+`<path d="M0 0H200V300H0Z M30 30H170V170H30Z" fill="#3b2f28" fill-rule="evenodd"/><g>${SWAY(50,30,3,5)}<path d="M30 30 H70 Q60 100 72 170 H30Z" fill="#cfc2a6" opacity=".92"/></g><rect x="24" y="170" width="152" height="8" fill="#2a211c"/><path d="M120 170 L124 150 H150 L154 170Z" fill="#b8643a"/>`+rep(6,()=>`<g>${SWAY(137,150,6,r1(3,5),r1(0,3))}<path d="M137 150 Q${f(137+r1(-24,24))} ${f(r1(112,130))} ${f(137+r1(-18,18))} ${f(r1(98,116))}" stroke="#3f8a3a" stroke-width="5" stroke-linecap="round" fill="none"/></g>`),'#1b1511'],
+/*44 glitchy comic city*/()=>{const b=blds(210,50,150);let d='';for(let gx=0;gx<11;gx++)for(let gy=0;gy<7;gy++)d+=`<circle cx="${gx*20+5}" cy="${gy*14+6}" r="${f(.6+gy*.45)}" fill="#ffd23f" opacity=".55"/>`;return [sky('#1b0b3c','#ff2f6d')+d+`<g fill="#00e5ff" opacity=".85">${T('translate','-3 0;2 0;-1 0;-3 0',.5)}${b}</g><g fill="#ff2fd0" opacity=".85">${T('translate','3 0;-2 0;1 0;3 0',.5)}${b}</g><g fill="#120624">${b}</g>`+rep(N(8),()=>{const dd=r1(.5,1);return `<g>${T('translate','220 -20;-40 120',dd,r1(0,dd))}<line x1="0" y1="0" x2="-30" y2="16" stroke="#fff" stroke-width="1.2" opacity=".6"/></g>`}),'#120624']},
+/*45 projector beam*/()=>[sky('#130d08','#050302')+`<polygon points="100,196 46,92 154,92" fill="#fff3d0">${A('opacity','.12;.2;.1;.18;.12',.5)}</polygon><rect x="46" y="22" width="108" height="70" fill="#f3e6c4">${A('opacity','.75;.92;.7;.95;.8',.45)}</rect>`+rise(20,'#fff3d0',70,130,190,90,1)+`<rect x="80" y="186" width="40" height="22" rx="3" fill="#1e1a16"/>`+[86,116].map(x=>`<g>${SPIN(x,176,3)}<circle cx="${x}" cy="176" r="13" fill="#2a241e"/>${rep(3,i=>`<rect x="${x-1.5}" y="165" width="3" height="11" fill="#130d08" transform="rotate(${i*120} ${x} 176)"/>`)}</g>`).join(''),'#050302'],
+/*46 foggy airfield*/()=>[sky('#3e4348','#141618')+`<rect x="156" y="60" width="8" height="140" fill="#0c0d0e"/><g>${T('rotate','0 160 60;360 160 60',6)}<polygon points="160,60 300,40 300,80" fill="#fff8d6" opacity=".2"/></g><circle cx="160" cy="60" r="5" fill="#fff8d6"/><g fill="#0c0d0e"><ellipse cx="60" cy="185" rx="34" ry="6"/><rect x="40" y="181" width="44" height="3"/><polygon points="28,185 22,170 30,170 38,183"/></g><ellipse cx="95" cy="185" rx="1.2" ry="9" fill="#666">${A('ry','9;2;9',.15)}</ellipse>`+rep(8,i=>`<circle cx="${12+i*25}" cy="206" r="2" fill="#ffd27a">${A('opacity','.2;1;.2',1.6,i*.2)}</circle>`)+rep(N(5),()=>{const d=r1(18,28);return `<g>${T('translate','-80 0;260 0',d,r1(0,d))}<ellipse cy="${f(r1(150,220))}" rx="70" ry="12" fill="#9aa0a6" opacity=".18"/></g>`}),'#141618'],
+/*47 paraglider over mountains*/()=>[sky('#76c3e0','#dff2f8')+cloud('#fff',50,1,36)+`<polygon points="-10,200 50,110 90,160 130,96 210,200" fill="#a9bfcc"/><polygon points="30,120 50,110 62,126" fill="#fff"/><polygon points="118,108 130,96 142,112" fill="#fff"/>`+hill(205,10,'#6f9a5e')+`<g>${T('translate','10 70;100 50;180 80;100 62;10 70',24)}<g>${T('translate','0 0;0 6;0 0',3)}<path d="M-22 0 Q0 -16 22 0 Q0 -8 -22 0Z" fill="#ff5a3c"/><line x1="-20" y1="0" x2="0" y2="22" stroke="#333" stroke-width=".6"/><line x1="20" y1="0" x2="0" y2="22" stroke="#333" stroke-width=".6"/><circle cx="0" cy="24" r="3" fill="#333"/></g></g>`,'#2f4f63'],
+/*48 height chart + coffee*/()=>[sky('#2a2d32','#0e0f11')+rep(9,i=>{const h=7-i*.5;return `<line x1="0" y1="${30+i*20}" x2="200" y2="${30+i*20}" stroke="#d8dce2" stroke-opacity=".3"/><text x="6" y="${27+i*20}" font-size="8" fill="#d8dce2" opacity=".6" font-family="Inter,sans-serif">${Math.floor(h)}'${h%1?6:0}"</text>`})+`<rect width="200" height="300" fill="#fff" opacity="0">${A('opacity','0;0;.06;0;0;.04;0',2.5)}</rect><path d="M135 120 H165 L161 145 H139Z" fill="#f2f2f2"/><path d="M165 126 q8 0 8 7 q0 7 -9 7" stroke="#f2f2f2" stroke-width="3" fill="none"/>`+rep(3,i=>`<path d="M${143+i*7} 116 q-5 -10 0 -20 q5 -10 0 -20" stroke="#fff" stroke-width="2" fill="none" opacity="0">${T('translate','0 0;0 -16',3,i)}${A('opacity','0;.6;0',3,i)}</path>`),'#0e0f11'],
+/*49 ship corridor*/()=>[sky('#0b1410','#020504')+rep(8,i=>{const a=i*Math.PI/4;return `<line x1="100" y1="110" x2="${f(100+Math.cos(a)*200)}" y2="${f(110+Math.sin(a)*200)}" stroke="#1f3329"/>`})+rep(5,i=>{const s=1-i*.18;return `<rect x="${f(100-90*s)}" y="${f(110-100*s)}" width="${f(180*s)}" height="${f(200*s)}" fill="none" stroke="#2f4a3c" stroke-width="${f(3*s+.5)}"/>`})+rep(N(16),()=>`<rect x="${f(pk([r1(14,40),r1(160,186)]))}" y="${f(r1(40,180))}" width="4" height="3" fill="${pk(['#3dff8a','#ffb020','#ff4040'])}">${A('opacity','1;.1;1',r1(.6,2),r1(0,2))}</rect>`)+rep(N(6),()=>{const d=r1(6,10),b=r1(0,d);return `<ellipse cx="${f(r1(40,160))}" cy="200" rx="${f(r1(14,26))}" ry="8" fill="#9fb8a8" opacity="0">${T('translate',`0 0;${f(r1(-20,20))} -100`,d,b)}${A('opacity','0;.25;0',d,b)}</ellipse>`})+`<circle cx="100" cy="110" r="4" fill="none" stroke="#3dff8a">${A('r','2;40',2)}${A('opacity','1;0',2)}</circle>`,'#020504'],
+/*50 factory gears*/()=>[sky('#ddd5c4','#8e8676')+gear(70,90,40,14,'#3a352c',10,1,'#c9c0ad')+gear(140,128,28,10,'#4a443a',7.1,-1,'#c9c0ad')+gear(62,176,24,9,'#2e2a23',6.4,-1,'#bdb39f')+`<rect width="200" height="300" fill="#000" opacity="0">${A('opacity','0;.08;0;.04;0;.1;0',.5)}</rect><line x1="128" y1="0" x2="128" y2="300" stroke="#fff" opacity="0">${A('opacity','0;0;.5;0;0;0',1.3)}</line>`,'#2b261f']
+];
+
+function poster(m,id,lite){
+  P=id;LITE=!!lite;R=rng(m[0]*977+13);
+  const [art,dk]=SC[m[0]-1]();
+  if(lite)return `<svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${art}</svg>`;
+  const pp='#f6efe4',words=m[1].replace(/^The Lord of the Rings: /,'').split(' '),lines=[];let ln='';
+  for(const w of words){if((ln+' '+w).trim().length>11&&ln){lines.push(ln);ln=w}else ln=(ln+' '+w).trim()}lines.push(ln);
+  const L=Math.max(...lines.map(s=>s.length)),fs=Math.min(50,172/(L*.46),110/lines.length),lh=fs*.92,top=272-lh*(lines.length-1);
+  const sup=/^The Lord of the Rings/.test(m[1])?`<text x="16" y="${f(top-fs*.95)}" font-size="11" fill="${pp}" opacity=".85" font-family="Inter,sans-serif" font-weight="600">The Lord of the Rings</text>`:'';
+  const tx=lines.map((s,i)=>`<text x="16" y="${f(top+i*lh)}" textLength="${f(Math.min(168,s.length*fs*.44))}" lengthAdjust="spacingAndGlyphs" font-size="${f(fs)}" fill="${pp}" font-family="'Big Shoulders Display',Impact,sans-serif" font-weight="900">${esc(s)}</text>`).join('');
+  return `<svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animated illustration for ${esc(m[1])}">${art}<defs><linearGradient id="${P}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${dk}" stop-opacity="0"/><stop offset=".55" stop-color="${dk}" stop-opacity=".93"/></linearGradient><radialGradient id="${P}v" cx=".5" cy=".4" r=".8"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></radialGradient></defs><rect y="${f(top-fs*1.7)}" width="200" height="${f(320-top+fs*1.7)}" fill="url(#${P}g)"/><rect width="200" height="300" fill="url(#${P}v)"/><text x="16" y="24" font-size="11" fill="${pp}" opacity=".85" font-family="Inter,sans-serif" font-weight="600">No. ${m[0]}</text><text x="184" y="24" font-size="11" fill="${pp}" opacity=".85" font-family="Inter,sans-serif" text-anchor="end">${m[2]}</text>${sup}${tx}<text x="16" y="290" font-size="9" fill="${pp}" opacity=".75" font-family="Inter,sans-serif">${esc(m[3])}</text><rect x="6" y="6" width="188" height="288" fill="none" stroke="${pp}" stroke-opacity=".25"/></svg>`;
+}
+
+const THUMB={},thumb=m=>THUMB[m[0]]||(THUMB[m[0]]=poster(m,'t'+m[0]+'_',true));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const freeze=root=>{for(const s of root.querySelectorAll('svg'))try{s.setCurrentTime(1.5);s.pauseAnimations()}catch(e){}};
+
+const MOOD=[["feel","heavy"],["tense","heavy"],["tense","epic"],["heavy","tense"],["tense"],["epic"],["heavy"],["epic"],["fun","tense"],["epic","fun"],["epic"],["feel"],["mind","tense"],["mind","epic"],["epic","fun"],["mind","epic"],["tense"],["mind","epic"],["heavy"],["tense"],["feel"],["tense"],["epic"],["heavy","epic"],["heavy","feel"],["tense","heavy"],["feel","heavy"],["fun","epic"],["fun","epic"],["fun","feel"],["feel"],["heavy"],["epic"],["tense"],["tense"],["heavy"],["feel","fun"],["heavy","tense"],["tense"],["tense"],["mind","tense"],["heavy"],["tense"],["fun","epic"],["feel"],["feel"],["feel","fun"],["mind","tense"],["tense"],["fun","feel"]];
+const GEN='Drama|Crime,Drama|Action,Crime,Drama|Crime,Drama|Crime,Drama|Adventure,Fantasy,Action|Biography,History,War|Adventure,Fantasy|Crime,Drama|Western,Adventure|Adventure,Fantasy,Action|Drama,Romance|Drama,Thriller|Sci-fi,Action,Thriller|Sci-fi,Adventure,Action|Sci-fi,Action|Crime,Biography|Sci-fi,Adventure,Drama|Drama|Crime,Mystery,Thriller|Drama,Family,Fantasy|Crime,Thriller|Action,Drama|War,Drama|Crime,Drama,Fantasy|Crime,Drama|Comedy,Drama,War|Action,Sci-fi|Sci-fi,Adventure,Action|Sci-fi,Comedy,Adventure|Animation,Fantasy,Family|Biography,War,Music|Action,Adventure,Drama|Thriller,Comedy,Drama|Horror,Mystery,Thriller|Animation,War,Drama|Animation,Adventure,Family|Action,Drama,History|Crime,Thriller|Drama,Music|Mystery,Sci-fi,Drama|Crime,Drama|Action,Crime,Drama|Animation,Action,Adventure|Drama,Romance|Romance,Drama,War|Comedy,Drama,Biography|Crime,Mystery,Thriller|Horror,Sci-fi|Comedy,Romance'.split('|').map(s=>s.split(','));
+const GC={};GEN.flat().forEach(g=>GC[g]=(GC[g]||0)+1);
+const ML={fun:"Fun & light",feel:"Feel-good",heavy:"Heavy & moving",tense:"Tense & gripping",epic:"Epic adventure",mind:"Mind-bending"};
+const LENS={any:()=>true,u2:x=>x<120,mid:x=>x>=120&&x<=150,long:x=>x>150};
+const fits=m=>(mood==='any'||MOOD[m[0]-1].includes(mood))&&(genre==='any'||GEN[m[0]-1].includes(genre))&&LENS[len](m[4]);
+$('#gen').insertAdjacentHTML('beforeend','<button class="chip" data-g="any" aria-pressed="true" type="button">Any</button>'+Object.keys(GC).sort((a,b)=>GC[b]-GC[a]||a.localeCompare(b)).map(g=>`<button class="chip" data-g="${g}" aria-pressed="false" type="button">${g} <span class="cn">${GC[g]}</span></button>`).join(''));
+const toast=t=>{$('#tm').textContent=t;$('#tu').hidden=!last;const el=$('#toast');el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),3500)};
+const jw=m=>'https://www.justwatch.com/in/search?q='+encodeURIComponent(m[1]);
+
+function render(){
+  const done=M.filter(m=>seen[m[0]]);
+  const n=done.length,wm=done.reduce((a,m)=>a+m[4],0),lm=M.reduce((a,m)=>a+m[4],0)-wm;
+  $('#cnt').textContent=n;
+  $('#arc').style.strokeDashoffset=326.73*(1-n/50);
+  $('#hw').textContent=hrs(wm);
+  $('#hl').textContent=lm?hrs(lm):'All done!';
+  const nx=M.find(m=>!seen[m[0]]);
+  $('#nx').textContent=nx?`#${nx[0]} ${nx[1]}`:'You finished the list';
+  const Q=M.filter(m=>nxt[m[0]]&&!seen[m[0]]).sort((a,b)=>nxt[a[0]]-nxt[b[0]]);
+  $('#un').hidden=!Q.length;
+  $('#unm').textContent=`${Q.length} film${Q.length>1?'s':''} · ${hm(Q.reduce((a,m)=>a+m[4],0))}`;
+  $('#unr').innerHTML=Q.map(m=>`<button class="uc" data-o="${m[0]}" type="button" aria-label="Open ${esc(m[1])}"><span class="ut">${thumb(m)}</span><span class="un1">${esc(m[1])}</span><span class="un2">${hm(m[4])}</span></button>`).join('');
+  const active=(mood!=='any')+(len!=='any')+(genre!=='any');
+  $('#fb').textContent=active?`Filters · ${active}`:'Filters';
+  $('#fb').classList.toggle('act',!!active);
+  const qq=q.trim().toLowerCase();
+  let L=M.filter(m=>(filter==='all'||(filter==='next'?nxt[m[0]]&&!seen[m[0]]:(filter==='done')===!!seen[m[0]]))&&fits(m)&&(!qq||(m[1]+' '+m[3]+' '+GEN[m[0]-1].join(' ')).toLowerCase().includes(qq)));
+  if(sort==='short')L=[...L].sort((a,b)=>a[4]-b[4]);
+  if(sort==='old')L=[...L].sort((a,b)=>a[2]-b[2]);
+  const why=filter==='done'&&!qq&&!active?'Nothing ticked yet. Tap the circle once you’ve watched a film.':filter==='todo'&&!qq&&!active?'You’ve seen all 50. Legend.':filter==='next'&&!qq&&!active?'Your Up next queue is empty. Open a film and tap “Add to Up next”.':'No films match. Try loosening the genre, mood or length filters.';
+  $('#list').innerHTML=L.length?L.map(m=>{const on=!!seen[m[0]],up=nxt[m[0]]&&!on;return `<li class="stub${on?' on':''}${cur===m[0]?' cur':''}"><button class="open" data-o="${m[0]}" type="button" aria-label="Open ${esc(m[1])}"><span class="rk mq">${m[0]}</span><span class="thumb" aria-hidden="true">${thumb(m)}</span><span><span class="tt">${esc(m[1])}${up?' <b class="bdg">Up next</b>':''}</span><span class="mt">${meta(m)}</span></span></button><button class="ck" data-r="${m[0]}" aria-pressed="${on}" aria-label="${on?'Unmark':'Mark'} ${esc(m[1])} as watched" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></li>`}).join(''):`<li class="empty">${why}</li>`;
+  freeze($('#list'));freeze($('#unr'));
+  if(cur)fillSheetBtn();
+}
+
+let unsub=null;
+function localOnly(){db=null;try{unsub&&unsub()}catch(e){}unsub=null;setSync('Your progress is saved in this browser on this device.')}
+function sync(r){
+  if(db&&uid)db.collection('data/users/'+uid).doc('m'+r).set({seen:!!seen[r],t:seen[r]||Date.now(),next:!!nxt[r],nt:nxt[r]||0}).catch(localOnly);
+}
+function setSeen(r,v,quiet){
+  const wasNext=nxt[r];
+  if(v){seen[r]=Date.now();delete nxt[r]}else delete seen[r];
+  save();render();sync(r);
+  if(!quiet){last={k:'seen',r,v:!v,n:wasNext};toast((v?'Watched: ':'Unmarked: ')+M[r-1][1])}
+}
+function setNext(r,v,quiet){
+  if(v)nxt[r]=Date.now();else delete nxt[r];
+  save();render();sync(r);
+  if(!quiet){last={k:'next',r,v:!v};toast((v?'Added to Up next: ':'Removed from Up next: ')+M[r-1][1])}
+}
+
+function fillSheetBtn(){
+  const b=$('#sw'),on=!!seen[cur];b.textContent=on?'✓ Watched · tap to undo':'Mark as watched';b.classList.toggle('done',on);
+  const n=$('#sq'),q=!!nxt[cur];n.hidden=on;n.textContent=q?'★ In Up next':'☆ Add to Up next';n.classList.toggle('qd',q);n.setAttribute('aria-pressed',q);
+}
+function openSheet(r,pick){
+  const m=M[r-1];cur=r;pickMode=!!pick;
+  if(!$('#sheet').classList.contains('show'))opener=document.activeElement;
+  $('#pst').innerHTML=poster(m,'p'+r+'_');if(RM)freeze($('#pst'));
+  $('#il').href='https://www.imdb.com/title/'+IM[r-1]+'/';
+  $('#jw').href=jw(m);
+  $('#sk').textContent=(pick?'Tonight’s pick · ':'')+`#${r} on IMDb`;
+  $('#sti').textContent=m[1];
+  $('#sm').innerHTML=meta(m);
+  $('#stg').innerHTML=GEN[r-1].map(g=>`<span class="tag gt">${g}</span>`).join('')+MOOD[r-1].map(k=>`<span class="tag">${ML[k]}</span>`).join('');
+  $('#ss').textContent=S[r-1];
+  $('#sa').hidden=!pick;
+  fillSheetBtn();
+  $('#sheet').classList.add('show');$('#scrim').classList.add('show');
+  document.body.style.overflow='hidden';
+  $('#sheet').scrollTop=0;
+  setTimeout(()=>$('#sheet').focus({preventScroll:true}),30);
+  render();
+}
+function closeSheet(){
+  if(!cur)return;cur=null;
+  $('#sheet').classList.remove('show');$('#scrim').classList.remove('show');
+  document.body.style.overflow='';
+  $('#pst').innerHTML='';
+  render();
+  if(opener&&opener.focus)try{opener.focus({preventScroll:true})}catch(e){}
+}
+function showPick(){
+  const ok=M.filter(m=>!seen[m[0]]&&fits(m));
+  if(!ok.length){last=null;toast(M.some(m=>!seen[m[0]])?'Nothing left that fits those filters. Try another genre, mood or length.':'You’ve seen all 50. Time for 51 to 250!');return}
+  const pool=ok.length>1?ok.filter(m=>m[0]!==cur):ok;
+  openSheet(pool[Math.floor(Math.random()*pool.length)][0],true);
+}
+function chipRow(sel,attr,set){
+  $(sel).addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||!b.dataset[attr])return;set(b.dataset[attr]);$(sel).querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));render()});
+}
+
+$('#list').addEventListener('click',e=>{
+  const c=e.target.closest('.ck');if(c){const r=+c.dataset.r;setSeen(r,!seen[r]);return}
+  const o=e.target.closest('.open');if(o)openSheet(+o.dataset.o,false);
+});
+$('#unr').addEventListener('click',e=>{const o=e.target.closest('.uc');if(o)openSheet(+o.dataset.o,false)});
+$('#seg').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
+  if(b.dataset.f){filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(c=>c.setAttribute('aria-pressed',c===b))}
+  if(b.dataset.s){sort=b.dataset.s;document.querySelectorAll('[data-s]').forEach(c=>c.setAttribute('aria-pressed',c===b))}
+  render()});
+chipRow('#mood','m',v=>mood=v);
+chipRow('#len','l',v=>len=v);
+chipRow('#gen','g',v=>genre=v);
+$('#fb').addEventListener('click',()=>{const p=$('#fp'),o=p.hidden;p.hidden=!o;$('#fb').setAttribute('aria-expanded',o)});
+$('#fr').addEventListener('click',()=>{mood='any';len='any';genre='any';document.querySelectorAll('#mood .chip,#len .chip,#gen .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.m==='any'||c.dataset.l==='any'||c.dataset.g==='any'));render()});
+$('#q').addEventListener('input',e=>{q=e.target.value;render()});
+$('#pick').addEventListener('click',showPick);
+$('#sa').addEventListener('click',showPick);
+$('#sw').addEventListener('click',()=>{if(cur)setSeen(cur,!seen[cur])});
+$('#sq').addEventListener('click',()=>{if(cur)setNext(cur,!nxt[cur])});
+$('#sc').addEventListener('click',closeSheet);
+$('#scrim').addEventListener('click',closeSheet);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+$('#tu').addEventListener('click',()=>{if(last){const l=last;last=null;if(l.k==='seen'){setSeen(l.r,l.v,true);if(l.n){nxt[l.r]=l.n;save();render();sync(l.r)}}else setNext(l.r,l.v,true)}$('#toast').classList.remove('show')});
+
+let y0=null;
+$('#sheet').addEventListener('touchstart',e=>{y0=$('#sheet').scrollTop<=0?e.touches[0].clientY:null},{passive:true});
+$('#sheet').addEventListener('touchend',e=>{if(y0!==null&&e.changedTouches[0].clientY-y0>90&&innerWidth<700)closeSheet();y0=null},{passive:true});
+
+render();
+setSync('Your progress is saved in this browser on this device.');
+
+(async()=>{
+  if(!(window.claude&&claude.use))return;
+  const timer=setTimeout(()=>setSync('Your progress is saved in this browser on this device.'),10000);
+  try{
+    const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!d||!u){clearTimeout(timer);return}
+    const id=await u.id();
+    if(!id){clearTimeout(timer);return}
+    db=d;uid=id;
+    const ls={...seen},ln={...nxt};
+    let first=true;
+    unsub=db.collection('data/users/'+id).onSnapshot(s=>{
+      if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return;
+      clearTimeout(timer);
+      const a={},b={};
+      s.docs.forEach(x=>{const v=x.data();const r=+String(x.id).slice(1);if(!v||!(r>=1&&r<=50))return;if(v.seen)a[r]=v.t||1;if(v.next)b[r]=v.nt||1});
+      if(first&&!(s.metadata&&s.metadata.fromCache)){
+        first=false;
+        const known=new Set(s.docs.map(x=>x.id));
+        for(const r of new Set([...Object.keys(ls),...Object.keys(ln)])){if(!known.has('m'+r)){if(ls[r])a[r]=ls[r];if(ln[r])b[r]=ln[r];db.collection('data/users/'+id).doc('m'+r).set({seen:!!ls[r],t:ls[r]||Date.now(),next:!!ln[r],nt:ln[r]||0}).catch(localOnly)}}
+      }
+      if(!db)return;
+      seen=a;nxt=b;save();render();
+      setSync('Synced to your Claude account, so it follows you across devices.');
+    },()=>{clearTimeout(timer);localOnly()});
+  }catch(e){clearTimeout(timer)}
+})();
+}
+</script>
+</body>
+</html>
